@@ -1,11 +1,13 @@
-# resource "aws_instance" "example" {
-#   ami           = "ami-09c813fb71547fc4f"
-#   instance_type = "t3.micro"
+ resource "aws_instance" "example" { 
+      ami           = "ami-09c813fb71547fc4f"
+      vpc_security_group_ids = [aws_security_group.allow-this.id]
+  instance_type = "t3.micro"
 
-#   tags = {
-#     Name = "HelloWorld"
-#   }
-# }
+  tags = {
+    Name = "HelloWorld"
+    Purpose = "terraform-practice"
+  }
+ }
 
 resource "aws_security_group" "allow-this" {
     name = "allow-this"
