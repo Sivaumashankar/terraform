@@ -1,0 +1,233 @@
+im creating 3 instances and records along with so i want to dlt instances and records remain or else record dlt insances remain how to write code 
+
+Single, clear explanation (Tenglish):
+
+Terraform lo EC2 instances and Route53 records ni independently delete / keep cheyyalante
+👉 code structure + lifecycle rules use cheyyali.
+Terraform automatic ga “link” break cheyyadu unless nuve cheppali.
+
+Case-1️⃣
+Instances delete avvali, DNS records remain avvali
+
+👉 Route53 records ki lifecycle.prevent_destroy = true add cheyyali
+
+resource "aws_route53_record" "expense" {
+  count   = length(var.instance)
+  zone_id = var.zone_id
+  name    = "${var.instance[count.index]}.${var.domain_name}"
+  type    = "A"
+  ttl     = 1
+  records = [aws_instance.expense[count.index].private_ip]
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+
+Now:
+
+terraform destroy
+❌ DNS records delete kaavu
+✅ EC2 instances delete avutaayi
+
+Terraform error istundi if DNS delete try chesthe → that is expected
+
+Case-2️⃣
+DNS records delete avvali, instances remain avvali
+
+👉 DNS records ni code nundi remove cheyyi
+👉 Instances code untouched
+
+Example:
+
+# aws_route53_record blocks remove cheyyi
+# aws_instance blocks alage unchandi
+
+
+Then:
+
+terraform apply
+
+
+Result:
+
+DNS records → ❌ deleted
+
+EC2 instances → ✅ remain
+
+Case-3️⃣ (Best Practice – clean & safe)
+Instances and DNS completely independent ga manage cheyyali
+
+👉 Two Terraform states (recommended)
+
+infra/
+ ├─ ec2/
+ │   └─ main.tf
+ └─ dns/
+     └─ main.tf
+
+
+EC2 destroy:
+
+cd ec2
+terraform destroy
+
+
+DNS untouched ✅
+
+DNS destroy:
+
+cd dns
+terraform destroy
+
+
+EC2 untouched ✅
+
+⚠️ Important rule (remember forever)
+
+Terraform resource dependency ≠ lifecycle dependency
+
+Just because DNS uses EC2 IP
+👉 Terraform does NOT assume you want same destroy behavior.
+
+One-line final answer
+
+👉 Control deletion using lifecycle.prevent_destroy OR separate Terraform states
+👉 That’s how you keep instances or DNS independently
+
+
+so using erraform updated or created if destory all those will destoried wveb those are created by manual or other terraform in this terraform cretate update things stored in state file so destory
+
+Yes 👍 ippudu nuvvu cheppindi correct — clean ga final clarity ista
+
+Final correct understanding (simple words)
+
+👉 Terraform apply
+
+Terraform create / update (overwrite) chestundi
+
+Aa records state file lo store avtayi
+
+👉 Terraform destroy
+
+State file lo unna records matrame destroy avtayi
+
+Important correction (idi miss cheyyakudadhu ❗)
+
+❌ Terraform ALL records ni delete cheyyadu
+❌ Manual records anni delete cheyyadu
+
+✔ ONLY ee Terraform project
+create / overwrite chesina records matrame delete
+
+Real example (clear)
+Route53 lo already undi:
+manual.api.example.com
+
+
+Terraform touch cheyyaledu
+👉 Destroy lo safe ✅
+
+Terraform create / overwrite chesindi:
+backend.kundetisiva.online
+frontend.kundetisiva.online
+
+
+👉 Ee records state file lo unnayi
+👉 Destroy lo delete avtayi ❌
+
+One-line golden rule (remember forever)
+
+Terraform destroy = delete everything that exists in THIS state file
+
+
+
+
+What exactly happens
+Case 1️⃣ Same record exists, allow_overwrite = false (default)
+resource "aws_route53_record" "example" {
+  name = "backend.example.com"
+  type = "A"
+}
+
+
+Route53 already has:
+
+backend.example.com  A
+
+
+👉 Terraform result:
+
+Error: Error creating Route53 record: InvalidChangeBatch
+[RRSet with DNS name backend.example.com., type A already exists]
+
+
+❌ No new record created
+❌ No overwrite
+❌ Terraform fails
+
+Case 2️⃣ Same record exists, allow_overwrite = true
+
+👉 Terraform overwrites existing record
+👉 Adds it to state file
+👉 Becomes Terraform-managed
+
+Important DNS rule (why no duplicate)
+
+Route53 does NOT allow two records with same:
+
+name
+
+type
+
+routing policy (simple)
+
+So “create another with same name” is DNS-level impossible.
+
+One-line final answer
+
+👉 Overwrite = true → replace existing
+👉 Overwrite = false → error
+👉 New record with same name → impossible
+
+
+
+STEP 1️⃣: Attach Default Security Group
+
+First, EC2 ki default SG attach cheyyali.
+
+Terraform example:
+
+vpc_security_group_ids = ["sg-default-id"]
+
+
+Apply:
+
+terraform apply
+
+
+👉 EC2 now uses default SG
+👉 Custom SG is detached
+
+STEP 2️⃣: Destroy Custom Security Group
+
+Now SG use lo ledu, so you can delete it:
+
+terraform destroy
+
+
+(or remove SG resource from code + apply)
+
+❌ Wrong order (will fail)
+
+❌ First SG delete cheyyadam
+👉 AWS error vastundi:
+
+DependencyViolation: resource is in use
+
+Important Terraform rule (remember)
+
+AWS resources lo dependencies first remove cheyyali, then destroy
+
+Terraform automatic ga dependency graph follow chestundi IF code correct ga unte.

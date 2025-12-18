@@ -1,0 +1,28 @@
+terraform state mv aws_instance.day2 aws_instance.expense
+👉 Meaning:
+“day2 ane resource ni expense ani rename chey”
+👉 AWS lo em change kaadu
+
+STEP 2️⃣
+
+Ippudu apply cheyyi:
+
+terraform apply
+
+
+👉 Result:
+
+Old EC2 delete kaadu
+
+New EC2 create kaadu
+
+Only name change
+
+Simple real-life example
+
+👤 Person name = Ramesh
+👤 Aadhaar lo name change chesav → Suresh
+
+Person same, name matrame change
+
+Terraform lo kuda state mv ante ade

@@ -1,0 +1,2 @@
+terraform destroy -target=aws_security_group.allow-this
+Only Security Group destroy cheyyi (-target)

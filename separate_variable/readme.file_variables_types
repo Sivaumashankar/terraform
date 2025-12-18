@@ -1,0 +1,144 @@
+# Terraform Variables – All 5 Ways (PowerShell, CMD, Bash)
+
+This README explains **all 5 ways to pass variables in Terraform**, with **clear examples** for:
+- PowerShell (Windows)
+- CMD (Windows)
+- Bash (Linux / Mac / Git Bash)
+
+---
+
+## Base Example (Used in All Methods)
+
+### variables.tf
+```hcl
+variable "instance_type" {
+  type = string
+}
+ec2.tf
+hcl
+Copy code
+resource "aws_instance" "example" {
+  ami           = "ami-09c813fb71547fc4f"
+  instance_type = var.instance_type
+}
+1️⃣ Default Value (Inside variables.tf)
+Code
+hcl
+Copy code
+variable "instance_type" {
+  type    = string
+  default = "t3.micro"
+}
+Run
+bash
+Copy code
+terraform apply
+Notes
+Used when no other value is provided
+
+Lowest priority
+
+Good for fallback values
+
+2️⃣ terraform.tfvars (Most Used – Real Projects)
+File: terraform.tfvars
+hcl
+Copy code
+instance_type = "t3.small"
+Run
+bash
+Copy code
+terraform apply
+Notes
+Terraform auto-loads this file
+
+Clean and readable
+
+Recommended for real-time projects
+
+3️⃣ Custom tfvars File (Environment Based)
+File: dev.tfvars
+hcl
+Copy code
+instance_type = "t3.medium"
+Run
+bash
+Copy code
+terraform apply -var-file="dev.tfvars"
+Notes
+Useful for dev / qa / prod
+
+Explicit environment control
+
+4️⃣ Command Line Variable (-var)
+PowerShell / CMD / Bash
+bash
+Copy code
+terraform apply -var="instance_type=t3.large"
+Notes
+Highest priority
+
+Only for this run
+
+Not recommended for secrets
+
+Good for quick testing
+
+5️⃣ Environment Variables (TF_VAR_)
+Terraform automatically reads environment variables that start with TF_VAR_.
+
+🔹 PowerShell (Windows)
+Set
+powershell
+Copy code
+$env:TF_VAR_instance_type="t3.xlarge"
+terraform apply
+Check
+powershell
+Copy code
+echo $env:TF_VAR_instance_type
+Remove
+powershell
+Copy code
+Remove-Item Env:TF_VAR_instance_type
+🔹 CMD (Windows Command Prompt)
+Set
+cmd
+Copy code
+set TF_VAR_instance_type=t3.xlarge
+terraform apply
+Remove
+cmd
+Copy code
+set TF_VAR_instance_type=
+🔹 Bash (Linux / Mac / Git Bash)
+Set
+bash
+Copy code
+export TF_VAR_instance_type="t3.xlarge"
+terraform apply
+Remove
+bash
+Copy code
+unset TF_VAR_instance_type
+Variable Priority Order (IMPORTANT)
+If the same variable is defined in multiple places:
+
+-var or -var-file
+
+Environment variable (TF_VAR_)
+
+terraform.tfvars
+
+default value
+
+➡️ Higher priority overrides lower priority.
+
+When to Use Which?
+Method	Use Case
+default	Fallback / demo
+terraform.tfvars	Real projects
+-var-file	Environment based
+-var	Quick testing
+TF_VAR_	CI/CD, secrets
+
